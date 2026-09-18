@@ -1,33 +1,72 @@
+## SSL Certificates
+
+Without SSL/TLS certificate, a user sends the data in plan text and anyone can get that. 
+
+There are two ways of encryption
+- Symetric encryption
+- Asymetric encryption
+
+<b>Symetric encryption</b>
+
+In this, data encrypted and decrypted with same key
+
+<b> Asymetric encryption </b>
+
+In this data is encrypted with public key and decrypted with private key
+
+Private key will be at server side and public key is available publically. 
+
 ## Security
 
-There are multiple ways to restrict the access and give role base access to the resources.
+In kubernetes cluster there are multiple components which talk to each other. There is Administrator who manage the cluster, developer who develop and test the application on cluster, end users who access the application which is running on this cluster and third parties which connect with clusters. This all communication should be authenticated and secured.
 
-we can define access of the users based on the username and password.
+There are following users who actively manages and use the clusters
 
+Accounts:
+- Admins (human)
+- Developers (human)
+- Bots such as other processes, services or other components (Service Accounts)
+
+Kubernetes does not manage the user accounts.
+
+Each request passes through kubeapi server. Before processing that request kubeapiserver authenticate that request and then process it.
+
+There are different authentication mechanisim. Below are the mechanisim which can be used to authenticate
+- Static Username and Password File
+- Static Username and Token File
+- Certificates
+- Identity Services (third party authentication service like LDAP) 
+
+<b>Method-1</b>
+
+Authenticate based on the username and password
 
 create a csv file and add password,user,userid,group
 
+```
 password123,user1,u0001,group1
 password123,user2,u0002,group1
 password123,user3,u0003,group2
+```
 
 modify kube-api-server's manifist file
+```
 vim /etc/kubernetes/manifests/kube-apiserver.yaml 
-
 --basic-auth-file=user-details.csv
-
+```
 and restart the server
 
 curl -v -k https://master-node-ip:6443/api/v1/pods -u "user1:password123"
 
+<b>Method-2</b>
 
-authentication based on the token
+Authentication based on the token
 
 user-token-details.csv
-
+```
 randomtoken:user1,u0001,group1
 randomtoken2:user2,u0002,group2
-
+```
 modify kube-api-server's manifist file
 vim /etc/kubernetes/manifests/kube-apiserver.yaml 
 
@@ -38,7 +77,9 @@ and restart the server
 curl -v -k https://master-node-ip:6443/api/v1/pods --header "Authorization: Bearer randomtoken"
 
 
-========
+---
+<b>Method-3</b>
+
 TLS certificates for cluster
 
 kubernetes server certificates
